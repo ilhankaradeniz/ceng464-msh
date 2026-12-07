@@ -1,0 +1,16 @@
+# Build çıktıları
+build/
+
+# Derlenmiş dosyalar
+*.o
+*.a
+*.exe
+*.out
+
+# Programın ürettiği log dosyaları
+*.log
+
+# IDE ve macOS dosyaları
+.vscode/
+.idea/
+.DS_Store
