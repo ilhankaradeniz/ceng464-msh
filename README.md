@@ -25,6 +25,16 @@ main ──▶ ui ──▶ core ──▶ devices ──▶ common
 
 Her modül sadece sağındakileri kullanabilir. Ters yönde `#include` yapmayın, döngüsel bağımlılık oluşur.
 
+## Derleme
+
+```
+cmake -S . -B build
+cmake --build build
+./build/msh
+```
+
+Yeni bir `.cpp` dosyası eklediğinizde kendi modülünüzün `CMakeLists.txt` dosyasındaki `add_library` listesine ekleyin.
+
 ## Branch'ler
 
 - `main`: çalışan, demo verilebilir sürüm
