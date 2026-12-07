@@ -1,3 +1,36 @@
+# My Sweet Home (MSH)
+
+CENG-464 Design Patterns with C++ dönem projesi: menüyle yönetilen akıllı ev kontrol paneli.
+
+- Dil: C++98
+- Build: CMake
+- VCS: git
+
+## Klasörler
+
+| Klasör | Sorumlu | İçerik |
+|---|---|---|
+| common/ | Developer 3 (herkes kullanır) | Logger |
+| devices/ | Developer 1 | Light, Camera, TV, Sound System, Detector'lar, Alarm |
+| core/ | Developer 2 | DeviceManager, Mode, State, bildirim, SmartHome |
+| ui/ | Developer 3 | Menü, güvenlik ve algılama akışları |
+| docs/ | Integrator | Rapor, LLR, class diagram |
+| kök | Integrator | CMakeLists.txt, main.cpp |
+
+### Bağımlılık yönü
+
+```
+main ──▶ ui ──▶ core ──▶ devices ──▶ common
+```
+
+Her modül sadece sağındakileri kullanabilir. Ters yönde `#include` yapmayın, döngüsel bağımlılık oluşur.
+
+## Branch'ler
+
+- `main`: çalışan, demo verilebilir sürüm
+- `integration`: modüllerin birleştirildiği branch (sadece integrator merge eder)
+- `dev1-devices`, `dev2-core`, `dev3-ui`: developer branch'leri
+
 ## Kurallar
 
 ### Dil: C++98
