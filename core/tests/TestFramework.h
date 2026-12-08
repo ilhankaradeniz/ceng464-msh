@@ -21,4 +21,5 @@ extern int g_failures;
 void runDeviceManagerTests();
 void runStateHistoryTests();
 void runModeTests();
+void runFailureNotifierTests();
 #endif

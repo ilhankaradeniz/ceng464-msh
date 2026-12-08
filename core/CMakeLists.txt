@@ -13,6 +13,8 @@ add_library(msh_core
     State.cpp
     StateHistory.cpp
     Mode.cpp
+    DeviceLabel.cpp
+    FailureNotifier.cpp
 )
 target_include_directories(msh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(msh_core PUBLIC msh_devices)
@@ -22,5 +24,7 @@ test_main.cpp
 tests/DeviceManagerTests.cpp 
 tests/StateHistoryTests.cpp
 tests/ModeTests.cpp
+tests/FailureNotifierTests.cpp
+
 )
 target_link_libraries(core_test PRIVATE msh_core)
