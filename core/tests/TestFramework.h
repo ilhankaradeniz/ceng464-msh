@@ -20,5 +20,5 @@ extern int g_failures;
 // Test grupları: her biri kendi .cpp dosyasında
 void runDeviceManagerTests();
 void runStateHistoryTests();
-
+void runModeTests();
 #endif
