@@ -10,6 +10,7 @@ int g_failures = 0;
 
 int main() {
     runDeviceManagerTests();
+    runStateHistoryTests();
 
     cout << (g_checks - g_failures) << "/" << g_checks << " kontrol gecti" << endl;
     return g_failures == 0 ? 0 : 1;
