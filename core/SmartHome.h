@@ -9,7 +9,7 @@
 enum ModeType { MODE_NORMAL, MODE_EVENING, MODE_PARTY, MODE_CINEMA };
 enum StateType { STATE_NORMAL, STATE_HIGH_PERFORMANCE, STATE_LOW_POWER, STATE_SLEEP };
 enum NotificationType { NOTIFY_LOG, NOTIFY_ALARM, NOTIFY_SMS };
-enum PowerResult { POWER_OK, POWER_NOT_FOUND, POWER_CRITICAL };
+enum PowerResult { POWER_OK, POWER_NOT_FOUND, POWER_CRITICAL, POWER_INACTIVE};
 
 // Dev 2'nin iç sınıfları. Adlarını ve tasarımlarını Dev 2 belirler.
 class Mode;            // Strategy: mode'lar

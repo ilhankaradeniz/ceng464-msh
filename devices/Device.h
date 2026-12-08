@@ -36,12 +36,14 @@ public:
     const std::string& getName() const;
 
     // Güç (REQ6). Kritik cihaz kapatılamaz: powerOff() false döner
-    virtual void powerOn();
-    virtual bool powerOff();
+    virtual bool powerOn(); //powerOn(): cihaz INACTIVE ise acilmaz, false doner
+    virtual bool powerOff(); //powerof(): kritik cihaz kapatilamaz (alarm vb), false doner
+			    // bozuk cihaz kapatilabilir
     bool isOn() const;
     virtual bool isCritical() const; // Detector ve Alarm true döner
 
     // Arıza durumu. setInactive() observer'lara haber verir
+   //bozulma cihazin acik/kapali durumunu degistirmez.
     void setActive();
     void setInactive();
     bool isActive() const;
