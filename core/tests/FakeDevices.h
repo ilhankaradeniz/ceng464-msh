@@ -12,4 +12,18 @@ public:
     virtual std::string getInfo() const { return name_; }
 };
 
+// Arıza bildirimlerini sayar: kaç kez ve en son hangi cihaz için çağrıldı.
+class RecordingObserver : public DeviceObserver {
+public:
+    RecordingObserver() : calls(0), lastId(0) {}
+
+    virtual void onDeviceFailure(Device& device) {
+        ++calls;
+        lastId = device.getId();
+    }
+
+    int calls;
+    int lastId;
+};
+
 #endif

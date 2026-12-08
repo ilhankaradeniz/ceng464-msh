@@ -46,9 +46,44 @@ static void testRemoveAndFindMissing() {
     CHECK(dm.getAll().empty());
 }
 
+// Senaryo adım 27: cihaz bozulunca observer'a haber gider.
+static void testFailureObserver() {
+    cout << "testFailureObserver" << endl;
+    RecordingObserver obs;
+    DeviceManager dm;
+    dm.setFailureObserver(&obs);
+    dm.add(new FakeDevice(DEV_LIGHT, "Light"));
+    dm.add(new FakeDevice(DEV_LIGHT, "Light"));
+
+    dm.find(DEV_LIGHT, 2)->setInactive();
+    CHECK(obs.calls == 1);
+    CHECK(obs.lastId == 2);
+    CHECK(!dm.find(DEV_LIGHT, 2)->isActive());
+
+    dm.find(DEV_LIGHT, 2)->setInactive();   // zaten bozuk: tekrar bildirilmez
+    CHECK(obs.calls == 1);
+}
+
+// Observer cihazlardan sonra verilirse mevcut cihazlar da bağlanmalı.
+static void testObserverSetLater() {
+    cout << "testObserverSetLater" << endl;
+    RecordingObserver first;
+    RecordingObserver second;
+    DeviceManager dm;
+    dm.add(new FakeDevice(DEV_LIGHT, "Light"));   // observer'dan önce eklendi
+    dm.setFailureObserver(&first);
+    dm.setFailureObserver(&second);               // eski observer ayrılmalı
+
+    dm.find(DEV_LIGHT, 1)->setInactive();
+    CHECK(first.calls == 0);
+    CHECK(second.calls == 1);
+}
+
 void runDeviceManagerTests() {
     cout << "[DeviceManager]" << endl;
     testIdsArePerType();
     testRemovedIdsAreNotReused();
     testRemoveAndFindMissing();
+    testFailureObserver();
+    testObserverSetLater();
 }
