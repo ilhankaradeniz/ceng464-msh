@@ -1,4 +1,3 @@
-// GEÇİCİ İSKELET: Developer 2 bu dosyanın içini dolduracak.
 #include "DeviceManager.h"
 using namespace std;
 
