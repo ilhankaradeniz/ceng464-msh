@@ -1,6 +1,7 @@
 #ifndef MSH_DEVICE_H
 #define MSH_DEVICE_H
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,9 @@ public:
 
     // Prototype (REQ10): cihazı config'iyle birlikte kopyalar
     virtual Device* clone() const = 0;
+
+    // config i kullaniciya sorar (senaryo step5, 7, 10)
+    virtual void configure(std::istream& in, std::ostream& out);
 
     // Status ekranında görünen satır
     virtual std::string getInfo() const = 0;
