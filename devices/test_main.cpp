@@ -2,6 +2,6 @@
 #include <iostream>
 
 int main() {
-    std::cout << "[common] test: henuz test yazilmadi" << std::endl;
+    std::cout << "[devices] test: henuz test yazilmadi" << std::endl;
     return 0;
 }
