@@ -88,7 +88,7 @@ int SmartHome::addDevice(Device* device) {
 }
 
 bool SmartHome::removeDevice(DeviceType type, int id) { return devices_.remove(type, id); }
-std::vector<Device*> SmartHome::getDevices(DeviceType type) const {
+vector<Device*> SmartHome::getDevices(DeviceType type) const {
     return devices_.getByType(type);
 }
 
