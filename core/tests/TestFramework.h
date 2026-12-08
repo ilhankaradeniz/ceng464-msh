@@ -22,4 +22,6 @@ void runDeviceManagerTests();
 void runStateHistoryTests();
 void runModeTests();
 void runFailureNotifierTests();
+void runSmartHomeTests();
+
 #endif

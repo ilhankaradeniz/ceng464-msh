@@ -13,7 +13,7 @@ int main() {
     runStateHistoryTests();
     runModeTests();
     runFailureNotifierTests();
-
+    runSmartHomeTests();
     cout << (g_checks - g_failures) << "/" << g_checks << " kontrol gecti" << endl;
     return g_failures == 0 ? 0 : 1;
 }

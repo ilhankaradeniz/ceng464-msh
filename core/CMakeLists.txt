@@ -25,6 +25,6 @@ tests/DeviceManagerTests.cpp
 tests/StateHistoryTests.cpp
 tests/ModeTests.cpp
 tests/FailureNotifierTests.cpp
-
+tests/SmartHomeTests.cpp
 )
 target_link_libraries(core_test PRIVATE msh_core)
