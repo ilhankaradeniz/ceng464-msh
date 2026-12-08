@@ -14,5 +14,5 @@ add_library(msh_core
 target_include_directories(msh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(msh_core PUBLIC msh_devices)
 
-add_executable(core_test test_main.cpp)
+add_executable(core_test test_main.cpp tests/DeviceManagerTests.cpp)
 target_link_libraries(core_test PRIVATE msh_core)
