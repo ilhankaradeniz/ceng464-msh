@@ -33,6 +33,17 @@ cmake --build build
 ./build/msh
 ```
 
+Sadece kendi modülünüzü derlemek ve test etmek için (örnek: core):
+
+```
+cmake -S core -B build-core
+cmake --build build-core
+./build-core/core_test
+```
+
+Kendi branch'inizde push etmeden önce hem kendi modülünüzün hem de tüm projenin derlendiğini kontrol edin.
+
+
 Yeni bir `.cpp` dosyası eklediğinizde kendi modülünüzün `CMakeLists.txt` dosyasındaki `add_library` listesine ekleyin.
 
 ## Branch'ler
