@@ -1,0 +1,32 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Tum projeyi derle
+        run: |
+          cmake -S . -B build
+          cmake --build build
+
+      - name: Her modulu tek basina derle
+        run: |
+          for module in common devices core ui; do
+            echo "=== $module ==="
+            cmake -S $module -B build-$module
+            cmake --build build-$module
+          done
+
+      - name: Testleri calistir
+        run: |
+          ./build/common/common_test
+          ./build/devices/devices_test
+          ./build/core/core_test
+          ./build/ui/ui_test
