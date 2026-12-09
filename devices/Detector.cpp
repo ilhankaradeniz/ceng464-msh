@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <iostream>
 #include "Detector.h"
 
@@ -11,6 +12,7 @@ bool Detector::isCritical() const { return true; }
 void Detector::resetCopyState() {
     id_ = 0;                // id'yi DeviceManager verecek
     on_ = true;             // dedektör açık kalır
+    active_ = true;         // bozuk cihazın kopyası sağlam başlar
     observers_.clear();     // observer'ı DeviceManager kendisi bağlar
 }
 
@@ -22,6 +24,22 @@ void Detector::configure(std::istream& in, std::ostream& out) {
     }
     if (!line.empty()) {
         name_ = line;
+    }
+}
+
+void Detector::setName(const std::string& name) {
+    if (!name.empty()) {
+        name_ = name;
+    }
+}
+
+// Adım 10: ad bir kez sorulur, duman ve gaz dedektörüne aynı ad verilir.
+void configureDetectorFamily(Device& smoke, Device& gas, std::istream& in, std::ostream& out) {
+    smoke.configure(in, out);                       // adı bir kez sorar
+    Detector* first = dynamic_cast<Detector*>(&smoke);
+    Detector* second = dynamic_cast<Detector*>(&gas);
+    if (first != NULL && second != NULL) {
+        second->setName(first->getName());
     }
 }
 
