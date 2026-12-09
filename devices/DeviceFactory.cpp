@@ -3,6 +3,7 @@
 #include "Camera.h"
 #include "TV.h"
 #include "SoundSystem.h"
+#include "Detector.h"
 
 Device* LightFactory::create() const { return new Light("Chandelier", "White", 80); } //Senaryo adım 5 varsayılanları: Chandelier, White, 80%
 Device* ChinaLightFactory::create() const { return NULL; }
@@ -11,5 +12,5 @@ Device* SamsungTVFactory::create() const { return new SamsungTV(); }
 Device* LGTVFactory::create() const { return new LGTV(); }
 Device* SoundSystemFactory::create() const { return new SoundSystem(); }
 
-Device* SmokeGasDetectorFactory::createSmokeDetector() const { return NULL; }
-Device* SmokeGasDetectorFactory::createGasDetector() const { return NULL; }
+Device* SmokeGasDetectorFactory::createSmokeDetector() const { return new SmokeDetector(); }  // Abstract Factory: duman ve gaz dedektörü aynı aileden
+Device* SmokeGasDetectorFactory::createGasDetector() const { return new GasDetector(); }      //(adım 10 varsayılan adı: S&G Detector)

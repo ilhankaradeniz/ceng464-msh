@@ -15,6 +15,7 @@ add_library(msh_devices
     Camera.cpp
     TV.cpp
     SoundSystem.cpp
+    Detector.cpp
 )
 
 target_include_directories(msh_devices PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
