@@ -7,12 +7,14 @@
 
 // Dedektör base class. Kritik cihazdır (REQ6): isCritical() true döner, bu yüzden
 // Device::powerOff() false döner ve dedektör kapatılamaz. Dedektör açık başlar.
+
 class Detector : public Device {
 public:
     virtual ~Detector();
 
     virtual bool isCritical() const;
     virtual void configure(std::istream& in, std::ostream& out);
+    void setName(const std::string& name);
 
 protected:
     explicit Detector(const std::string& name);
@@ -41,4 +43,5 @@ public:
     virtual std::string getInfo() const;
 };
 
+void configureDetectorFamily(Device& smoke, Device& gas, std::istream& in, std::ostream& out);
 #endif

@@ -7,6 +7,7 @@ TV::~TV() {}
 void TV::resetCopyState() {
     id_ = 0;                // id'yi DeviceManager verecek
     on_ = false;            // yeni cihaz kapalı başlar
+    active_ = true;
     observers_.clear();     // observer'ı DeviceManager kendisi bağlar
 }
 

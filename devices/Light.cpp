@@ -13,6 +13,7 @@ int Light::getIllum() const { return illum_; }
 
 Device* Light::clone() const {
     Light* copy = new Light(*this);   // config birlikte kopyalanır
+    copy->active_ = true;
     copy->id_ = 0;                    // id'yi DeviceManager verecek
     copy->on_ = false;                // yeni cihaz kapalı başlar
     copy->observers_.clear();         // observer'ı DeviceManager kendisi bağlar
@@ -56,12 +57,17 @@ void Light::configure(std::istream& in, std::ostream& out) {
         if (!askText(in, out, "Light illum (0-100)", def.str(), value)) {
             return;
         }
+         if (!value.empty() && value[value.size() - 1] == '%') {
+            value.erase(value.size() - 1);   // "80%" da kabul edilir
+        }
+
         char* end = NULL;
         long n = std::strtol(value.c_str(), &end, 10);
         if (end != value.c_str() && *end == '\0' && n >= 0 && n <= 100) {
             illum_ = static_cast<int>(n);
             return;
         }
+        
         out << "Invalid value. Enter a number between 0 and 100." << std::endl;
     }
 }
