@@ -15,7 +15,7 @@ public:
     void setLevel(int level);    // 0-255 arası, dışına taşarsa sınırlanır
     int getLevel() const;
 
-    std::string getConnectorType() const; 
+    std::string getConnectorType() const;
 
 private:
     bool switchedOn_;

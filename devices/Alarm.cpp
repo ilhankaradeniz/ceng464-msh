@@ -7,7 +7,7 @@ Alarm& Alarm::getInstance() {
     return instance;
 }
 
-Alarm::Alarm() : ringing_(false) {}
+Alarm::Alarm() : ringing_(false), out_(&std::cout) {}
 Alarm::~Alarm() {}
 
 void Alarm::activate() {
@@ -15,7 +15,7 @@ void Alarm::activate() {
         return;                 // zaten çalıyorsa tekrar mesaj basma
     }
     ringing_ = true;
-    std::cout << "ALARM! The alarm is ringing." << std::endl;
+    *out_ << "ALARM! The alarm is ringing." << std::endl;
 }
 
 void Alarm::deactivate() {
@@ -23,8 +23,10 @@ void Alarm::deactivate() {
         return;
     }
     ringing_ = false;
-    std::cout << "The alarm is acknowledged and stopped." << std::endl;
+    *out_ << "The alarm is acknowledged and stopped." << std::endl;
 }
+
+void Alarm::setOutput(std::ostream& out) { out_ = &out; }
 
 bool Alarm::isRinging() const { return ringing_; }
 

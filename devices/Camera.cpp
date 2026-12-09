@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include "Camera.h"
+#include "ConfigInput.h"
 
 Camera::Camera(const std::string& name, bool motionDetection, int fps, bool nightVision)
     : Device(DEV_CAMERA, name), motionDetection_(motionDetection), fps_(fps),
@@ -18,7 +19,7 @@ Device* Camera::clone() const {
     Camera* copy = new Camera(*this);   // config birlikte kopyalanır
     copy->id_ = 0;                      // id'yi DeviceManager verecek
     copy->on_ = false;                  // yeni cihaz kapalı başlar
-    copy->active_ = true; 
+    copy->active_ = true;
     copy->observers_.clear();           // observer'ı DeviceManager kendisi bağlar
     return copy;
 }
@@ -29,17 +30,6 @@ std::string Camera::getInfo() const {
         << ", FPS: " << fps_
         << ", Night vision: " << (nightVision_ ? "Yes" : "No");
     return out.str();
-}
-
-static bool askText(std::istream& in, std::ostream& out, const std::string& label,
-                    const std::string& def, std::string& result) {
-    out << label << " [" << def << "]: ";
-    std::string line;
-    if (!std::getline(in, line)) {
-        return false;
-    }
-    result = line.empty() ? def : line;
-    return true;
 }
 
 static bool parseBool(const std::string& text, bool& result) {

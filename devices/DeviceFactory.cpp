@@ -4,8 +4,8 @@
 #include "TV.h"
 #include "SoundSystem.h"
 #include "Detector.h"
-#include "ChinaLight.h" 
-#include "ChinaLightAdapter.h" 
+#include "ChinaLight.h"
+#include "ChinaLightAdapter.h"
 
 Device* LightFactory::create() const { return new Light("Chandelier", "White", 80); } //Senaryo adım 5 varsayılanları: Chandelier, White, 80%
 Device* CameraFactory::create() const { return new Camera("Camera", true, 24, true); } //Senaryo adım 7 varsayılanları: motion detection ON, FPS 24, night vision Yes
