@@ -64,11 +64,23 @@ static void testLight() {
     configureWith(light, "");                    // giriş biterse değişmez
     CHECK(light.getInfo() == "Lamp, White, 55%");
 
+    // illum "80%" biçiminde de girilebilir
+    configureWith(light, "\n\n80%\n");
+    CHECK(light.getIllum() == 80);
+    configureWith(light, "\n\n%\n30\n");         // tek başına "%" geçersiz
+    CHECK(light.getIllum() == 30);
+
     // Bozuk ışık açılmaz ama kapatılabilir (adım 27, 28)
     light.setInactive();
     CHECK(!light.isActive());
     CHECK(light.powerOff());
     CHECK(!light.powerOn());
+
+    // Bozuk cihazın kopyası sağlam başlar, orijinal bozuk kalır
+    Device* fresh = light.clone();
+    CHECK(fresh->isActive());
+    CHECK(!light.isActive());
+    delete fresh;
 }
 
 static void testCamera() {
@@ -161,8 +173,23 @@ static void testDetectors() {
     smoke->setId(3);
     Device* copy = smoke->clone();
     CHECK(copy->getId() == 0 && copy->isOn() && copy->isCritical());
+    CHECK(copy->isActive());
     CHECK(copy->getInfo() == "Kitchen (Smoke)");
     delete copy;
+
+    // Bozuk dedektörün kopyası sağlam başlar
+    smoke->setInactive();
+    copy = smoke->clone();
+    CHECK(copy->isActive() && !smoke->isActive());
+    delete copy;
+
+    // Adım 10: ad bir kez sorulur, iki dedektör aynı adı alır
+    std::istringstream in("Hall\n");
+    std::ostringstream out;
+    configureDetectorFamily(*smoke, *gas, in, out);
+    CHECK(smoke->getInfo() == "Hall (Smoke)");
+    CHECK(gas->getInfo() == "Hall (Gas)");
+    CHECK(out.str().find("Detector name") == out.str().rfind("Detector name"));   // tek soru
     delete smoke;
     delete gas;
 }
@@ -182,6 +209,18 @@ static void testAlarm() {
     alarm.deactivate();                          // adım 25: kullanıcı onayladı
     CHECK(!alarm.isRinging());
     CHECK(alarm.getInfo() == "Alarm: armed");
+
+    // Mesajlar: her durum değişikliğinde bir kez yazılır
+    std::ostringstream out;
+    alarm.setOutput(out);
+    alarm.activate();
+    alarm.activate();
+    CHECK(out.str() == "ALARM! The alarm is ringing.\n");
+    out.str("");
+    alarm.deactivate();
+    alarm.deactivate();
+    CHECK(out.str() == "The alarm is acknowledged and stopped.\n");
+    alarm.setOutput(std::cout);                  // singleton, sonraki kodu etkilemesin
 }
 
 static void testChinaLight() {
@@ -246,6 +285,14 @@ static void testFactories() {
     for (int i = 0; i < 6; ++i) {
         Device* device = factories[i]->create();
         CHECK(device != NULL);
+        if (device == NULL) {
+            continue;
+        }
+        // Her tür için: bozuk cihazın kopyası sağlam başlar
+        device->setInactive();
+        Device* copy = device->clone();
+        CHECK(copy != NULL && copy->isActive());
+        delete copy;
         delete device;
     }
 }
