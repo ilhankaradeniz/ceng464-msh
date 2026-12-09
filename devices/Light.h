@@ -1,6 +1,7 @@
 #ifndef MSH_LIGHT_H
 #define MSH_LIGHT_H
 
+#include <iosfwd>
 #include <string>
 #include "Device.h"
 
@@ -17,6 +18,10 @@ public:
     // Prototype: config'i aynı, id'si ve observer'ları temiz yeni bir ışık döndürür.
     // Sahipliği çağırana geçer (senaryo adım 6: Light 1 -> Light 2..10).
     virtual Device* clone() const;
+
+    // Adım 5: name, color, illum değerlerini sorar. Boş satır = köşeli parantezdeki değer.
+    // illum 0-100 dışındaysa tekrar sorar. Giriş biterse (EOF) mevcut değerler kalır.
+    virtual void configure(std::istream& in, std::ostream& out);
 
     // Sadece cihaza özel ayarlar: "Chandelier, White, 80%".
     // "Light 2: on INACTIVE" kısmını Dev 2 basıyor, burada tekrarlanmaz.
