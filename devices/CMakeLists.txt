@@ -16,6 +16,8 @@ add_library(msh_devices
     TV.cpp
     SoundSystem.cpp
     Detector.cpp
+    ChinaLight.cpp
+    ChinaLightAdapter.cpp
 )
 
 target_include_directories(msh_devices PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

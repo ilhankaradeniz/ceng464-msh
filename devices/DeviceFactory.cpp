@@ -4,13 +4,14 @@
 #include "TV.h"
 #include "SoundSystem.h"
 #include "Detector.h"
+#include "ChinaLight.h" 
+#include "ChinaLightAdapter.h" 
 
 Device* LightFactory::create() const { return new Light("Chandelier", "White", 80); } //Senaryo adım 5 varsayılanları: Chandelier, White, 80%
-Device* ChinaLightFactory::create() const { return NULL; }
 Device* CameraFactory::create() const { return new Camera("Camera", true, 24, true); } //Senaryo adım 7 varsayılanları: motion detection ON, FPS 24, night vision Yes
 Device* SamsungTVFactory::create() const { return new SamsungTV(); }
 Device* LGTVFactory::create() const { return new LGTV(); }
 Device* SoundSystemFactory::create() const { return new SoundSystem(); }
-
 Device* SmokeGasDetectorFactory::createSmokeDetector() const { return new SmokeDetector(); }  // Abstract Factory: duman ve gaz dedektörü aynı aileden
 Device* SmokeGasDetectorFactory::createGasDetector() const { return new GasDetector(); }      //(adım 10 varsayılan adı: S&G Detector)
+Device* ChinaLightFactory::create() const { return new ChinaLightAdapter("Chandelier", "White", 80); } ////ChinaLightAdapter ile Light arayüzüne uyarlanır (varsayılanlar normal ışıkla aynı)
