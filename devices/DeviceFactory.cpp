@@ -12,6 +12,7 @@ Device* CameraFactory::create() const { return new Camera("Camera", true, 24, tr
 Device* SamsungTVFactory::create() const { return new SamsungTV(); }
 Device* LGTVFactory::create() const { return new LGTV(); }
 Device* SoundSystemFactory::create() const { return new SoundSystem(); }
-Device* SmokeGasDetectorFactory::createSmokeDetector() const { return new SmokeDetector(); }  // Abstract Factory: duman ve gaz dedektörü aynı aileden
-Device* SmokeGasDetectorFactory::createGasDetector() const { return new GasDetector(); }      //(adım 10 varsayılan adı: S&G Detector)
+Detector* SmokeGasDetectorFactory::createSmokeDetector() const { return new SmokeDetector(); }  // Abstract Factory: duman ve gaz dedektörü aynı aileden
+Detector* SmokeGasDetectorFactory::createGasDetector() const { return new GasDetector(); }      //(adım 10 varsayılan adı: S&G Detector)
+Device* DetectorSystemFactory::create() const { return new SmokeGasDetector(SmokeGasDetectorFactory()); } // adım 10: tek "Smoke and Gas Detector"
 Device* ChinaLightFactory::create() const { return new ChinaLightAdapter("Chandelier", "White", 80); } ////ChinaLightAdapter ile Light arayüzüne uyarlanır (varsayılanlar normal ışıkla aynı)

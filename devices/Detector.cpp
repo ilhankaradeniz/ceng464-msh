@@ -1,6 +1,6 @@
-#include <cstddef>
 #include <iostream>
 #include "Detector.h"
+#include "DeviceFactory.h"
 
 Detector::Detector(const std::string& name) : Device(DEV_DETECTOR, name) {
     on_ = true;             // dedektör hep açık, kapatılamaz
@@ -33,16 +33,6 @@ void Detector::setName(const std::string& name) {
     }
 }
 
-// Adım 10: ad bir kez sorulur, duman ve gaz dedektörüne aynı ad verilir.
-void configureDetectorFamily(Device& smoke, Device& gas, std::istream& in, std::ostream& out) {
-    smoke.configure(in, out);                       // adı bir kez sorar
-    Detector* first = dynamic_cast<Detector*>(&smoke);
-    Detector* second = dynamic_cast<Detector*>(&gas);
-    if (first != NULL && second != NULL) {
-        second->setName(first->getName());
-    }
-}
-
 SmokeDetector::SmokeDetector(const std::string& name) : Detector(name) {}
 SmokeDetector::~SmokeDetector() {}
 
@@ -67,4 +57,46 @@ Device* GasDetector::clone() const {
 
 std::string GasDetector::getInfo() const {
     return name_ + " (Gas)";
+}
+
+// Abstract Factory'nin ürettiği aile tek cihaz olarak tutulur (adım 10).
+SmokeGasDetector::SmokeGasDetector(const DetectorFactory& family)
+    : Detector("S&G Detector"),
+      smoke_(family.createSmokeDetector()),
+      gas_(family.createGasDetector()) {
+    syncName();
+}
+
+// Prototype: iki dedektör de kendi clone()'u ile kopyalanır.
+SmokeGasDetector::SmokeGasDetector(const SmokeGasDetector& other)
+    : Detector(other),
+      smoke_(static_cast<Detector*>(other.smoke_->clone())),
+      gas_(static_cast<Detector*>(other.gas_->clone())) {}
+
+SmokeGasDetector::~SmokeGasDetector() {
+    delete smoke_;
+    delete gas_;
+}
+
+const Detector& SmokeGasDetector::getSmokeDetector() const { return *smoke_; }
+const Detector& SmokeGasDetector::getGasDetector() const { return *gas_; }
+
+void SmokeGasDetector::syncName() {
+    smoke_->setName(name_);
+    gas_->setName(name_);
+}
+
+void SmokeGasDetector::configure(std::istream& in, std::ostream& out) {
+    Detector::configure(in, out);   // "Detector name [S&G Detector]: " bir kez sorulur
+    syncName();
+}
+
+Device* SmokeGasDetector::clone() const {
+    SmokeGasDetector* copy = new SmokeGasDetector(*this);
+    copy->resetCopyState();
+    return copy;
+}
+
+std::string SmokeGasDetector::getInfo() const {
+    return name_ + " (Smoke + Gas)";
 }

@@ -183,15 +183,60 @@ static void testDetectors() {
     CHECK(copy->isActive() && !smoke->isActive());
     delete copy;
 
-    // Adım 10: ad bir kez sorulur, iki dedektör aynı adı alır
-    std::istringstream in("Hall\n");
-    std::ostringstream out;
-    configureDetectorFamily(*smoke, *gas, in, out);
-    CHECK(smoke->getInfo() == "Hall (Smoke)");
-    CHECK(gas->getInfo() == "Hall (Gas)");
-    CHECK(out.str().find("Detector name") == out.str().rfind("Detector name"));   // tek soru
     delete smoke;
     delete gas;
+}
+
+// Adım 10: menüden (D)etector, quantity 1 -> tek "Smoke and Gas Detector"
+static void testSmokeGasDetector() {
+    std::cout << "[devices] SmokeGasDetector" << std::endl;
+    DetectorSystemFactory factory;
+    Device* device = factory.create();
+    CHECK(device != NULL);
+    SmokeGasDetector* detector = dynamic_cast<SmokeGasDetector*>(device);
+    CHECK(detector != NULL);
+    if (detector == NULL) {
+        delete device;
+        return;
+    }
+    CHECK(device->getType() == DEV_DETECTOR);     // core'da tek "Smoke and Gas Detector 1"
+    CHECK(device->getName() == "S&G Detector");
+    CHECK(device->getInfo() == "S&G Detector (Smoke + Gas)");
+
+    // İçinde aileden üretilmiş iki ayrı sınıf var (ödev 2.4)
+    CHECK(dynamic_cast<const SmokeDetector*>(&detector->getSmokeDetector()) != NULL);
+    CHECK(dynamic_cast<const GasDetector*>(&detector->getGasDetector()) != NULL);
+
+    // REQ6: kritik, açık başlar, kapatılamaz
+    CHECK(device->isCritical() && device->isOn());
+    CHECK(!device->powerOff() && device->isOn());
+
+    // Ad bir kez sorulur, iki dedektör de aynı adı alır
+    std::istringstream in("Hall\n");
+    std::ostringstream out;
+    device->configure(in, out);
+    CHECK(out.str() == "Detector name [S&G Detector]: ");
+    CHECK(device->getInfo() == "Hall (Smoke + Gas)");
+    CHECK(detector->getSmokeDetector().getInfo() == "Hall (Smoke)");
+    CHECK(detector->getGasDetector().getInfo() == "Hall (Gas)");
+    configureWith(*device, "\n");                // boş satır adı korur
+    CHECK(device->getName() == "Hall");
+
+    // Prototype: kopya iki dedektörü de kendi kopyalarıyla taşır
+    device->setId(1);
+    device->setInactive();
+    Device* copy = device->clone();
+    SmokeGasDetector* copyDetector = dynamic_cast<SmokeGasDetector*>(copy);
+    CHECK(copyDetector != NULL);
+    if (copyDetector != NULL) {
+        CHECK(copy->getId() == 0 && copy->isOn() && copy->isActive());
+        CHECK(copy->getInfo() == "Hall (Smoke + Gas)");
+        CHECK(&copyDetector->getSmokeDetector() != &detector->getSmokeDetector());
+        CHECK(copyDetector->getGasDetector().getInfo() == "Hall (Gas)");
+    }
+    delete copy;
+    CHECK(detector->getSmokeDetector().getInfo() == "Hall (Smoke)");   // orijinal sağlam
+    delete device;
 }
 
 static void testAlarm() {
@@ -281,8 +326,10 @@ static void testFactories() {
     SamsungTVFactory samsung;
     LGTVFactory lg;
     SoundSystemFactory sound;
-    const DeviceFactory* factories[] = { &light, &china, &camera, &samsung, &lg, &sound };
-    for (int i = 0; i < 6; ++i) {
+    DetectorSystemFactory detector;
+    const DeviceFactory* factories[] = { &light, &china, &camera, &samsung, &lg, &sound, &detector };
+    const int count = sizeof(factories) / sizeof(factories[0]);
+    for (int i = 0; i < count; ++i) {
         Device* device = factories[i]->create();
         CHECK(device != NULL);
         if (device == NULL) {
@@ -303,6 +350,7 @@ int main() {
     testTV();
     testSoundSystem();
     testDetectors();
+    testSmokeGasDetector();
     testAlarm();
     testChinaLight();
     testFailureNotification();

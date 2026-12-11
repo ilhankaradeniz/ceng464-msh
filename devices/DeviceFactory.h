@@ -3,6 +3,8 @@
 
 #include "Device.h"
 
+class Detector;
+
 // Factory Method: her cihaz türü için bir factory (Dev 1 uygular).
 // create() yeni bir cihaz döndürür, sahipliği çağırana geçer.
 class DeviceFactory {
@@ -46,14 +48,21 @@ public:
 class DetectorFactory {
 public:
     virtual ~DetectorFactory() {}
-    virtual Device* createSmokeDetector() const = 0;
-    virtual Device* createGasDetector() const = 0;
+    virtual Detector* createSmokeDetector() const = 0;
+    virtual Detector* createGasDetector() const = 0;
 };
 
 class SmokeGasDetectorFactory : public DetectorFactory {
 public:
-    virtual Device* createSmokeDetector() const;
-    virtual Device* createGasDetector() const;
+    virtual Detector* createSmokeDetector() const;
+    virtual Detector* createGasDetector() const;
+};
+
+// Menüdeki (D)etector: aileyi SmokeGasDetectorFactory ile üretir ve tek cihaz
+// (SmokeGasDetector) olarak döndürür. ui diğer factory'ler gibi create() çağırır.
+class DetectorSystemFactory : public DeviceFactory {
+public:
+    virtual Device* create() const;
 };
 
 #endif
