@@ -1,7 +1,7 @@
 #include <sstream>
 #include "SoundSystem.h"
 
-SoundSystem::SoundSystem() : Device(DEV_SOUND, "Music System"), volume_(50) {}
+SoundSystem::SoundSystem() : Device(DEV_SOUND, "Sony MHC-V13"), volume_(50) {}
 
 SoundSystem::~SoundSystem() {}
 

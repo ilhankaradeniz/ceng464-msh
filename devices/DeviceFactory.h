@@ -3,7 +3,8 @@
 
 #include "Device.h"
 
-class Detector;
+class SmokeDetector;
+class GasDetector;
 
 // Factory Method: her cihaz türü için bir factory (Dev 1 uygular).
 // create() yeni bir cihaz döndürür, sahipliği çağırana geçer.
@@ -24,10 +25,19 @@ public:
     virtual Device* create() const;
 };
 
-class CameraFactory : public DeviceFactory {
+// Kamera markaları (ödev 2.4: her base class için en az iki alt sınıf)
+class HikvisionCameraFactory : public DeviceFactory {
 public:
     virtual Device* create() const;
 };
+
+class XiaomiCameraFactory : public DeviceFactory {
+public:
+    virtual Device* create() const;
+};
+
+// Menüdeki (C)amera: senaryo adım 7 marka sormaz, varsayılan Hikvision'dır.
+class CameraFactory : public HikvisionCameraFactory {};
 
 class SamsungTVFactory : public DeviceFactory {
 public:
@@ -48,14 +58,14 @@ public:
 class DetectorFactory {
 public:
     virtual ~DetectorFactory() {}
-    virtual Detector* createSmokeDetector() const = 0;
-    virtual Detector* createGasDetector() const = 0;
+    virtual SmokeDetector* createSmokeDetector() const = 0;
+    virtual GasDetector* createGasDetector() const = 0;
 };
 
 class SmokeGasDetectorFactory : public DetectorFactory {
 public:
-    virtual Detector* createSmokeDetector() const;
-    virtual Detector* createGasDetector() const;
+    virtual SmokeDetector* createSmokeDetector() const;
+    virtual GasDetector* createGasDetector() const;
 };
 
 // Menüdeki (D)etector: aileyi SmokeGasDetectorFactory ile üretir ve tek cihaz

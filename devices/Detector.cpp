@@ -14,6 +14,15 @@ void Detector::resetCopyState() {
     on_ = true;             // dedektör açık kalır
     active_ = true;         // bozuk cihazın kopyası sağlam başlar
     observers_.clear();     // observer'ı DeviceManager kendisi bağlar
+    resetSensorCopy();      // listener'ı akışlar kendisi bağlar
+}
+
+bool Detector::raise(SensorEvent event) {
+    if (!active_) {
+        return false;       // bozuk dedektör algılamaz
+    }
+    trigger(*this, event);
+    return true;
 }
 
 void Detector::configure(std::istream& in, std::ostream& out) {
@@ -42,6 +51,8 @@ Device* SmokeDetector::clone() const {
     return copy;
 }
 
+bool SmokeDetector::detectSmoke() { return raise(SENSOR_SMOKE); }
+
 std::string SmokeDetector::getInfo() const {
     return name_ + " (Smoke)";
 }
@@ -55,6 +66,8 @@ Device* GasDetector::clone() const {
     return copy;
 }
 
+bool GasDetector::detectGas() { return raise(SENSOR_GAS); }
+
 std::string GasDetector::getInfo() const {
     return name_ + " (Gas)";
 }
@@ -65,21 +78,44 @@ SmokeGasDetector::SmokeGasDetector(const DetectorFactory& family)
       smoke_(family.createSmokeDetector()),
       gas_(family.createGasDetector()) {
     syncName();
+    listenToParts();
 }
 
 // Prototype: iki dedektör de kendi clone()'u ile kopyalanır.
 SmokeGasDetector::SmokeGasDetector(const SmokeGasDetector& other)
     : Detector(other),
-      smoke_(static_cast<Detector*>(other.smoke_->clone())),
-      gas_(static_cast<Detector*>(other.gas_->clone())) {}
+      SensorListener(),
+      smoke_(static_cast<SmokeDetector*>(other.smoke_->clone())),
+      gas_(static_cast<GasDetector*>(other.gas_->clone())) {
+    listenToParts();        // kopyanın parçaları kopyaya haber verir
+}
 
 SmokeGasDetector::~SmokeGasDetector() {
     delete smoke_;
     delete gas_;
 }
 
-const Detector& SmokeGasDetector::getSmokeDetector() const { return *smoke_; }
-const Detector& SmokeGasDetector::getGasDetector() const { return *gas_; }
+const SmokeDetector& SmokeGasDetector::getSmokeDetector() const { return *smoke_; }
+const GasDetector& SmokeGasDetector::getGasDetector() const { return *gas_; }
+
+void SmokeGasDetector::listenToParts() {
+    smoke_->addSensorListener(this);
+    gas_->addSensorListener(this);
+}
+
+// Bozuksa algılamaz. Algılama parçada olur, olay onSensorEvent ile bu cihaza gelir.
+bool SmokeGasDetector::detectSmoke() { return active_ && smoke_->detectSmoke(); }
+bool SmokeGasDetector::detectGas() { return active_ && gas_->detectGas(); }
+
+void SmokeGasDetector::onSensorEvent(Device& /*sensor*/, SensorEvent event) {
+    trigger(*this, event);  // listener'lar core'daki cihazı (bu nesneyi) görür
+}
+
+void SmokeGasDetector::resetTrigger() {
+    Detector::resetTrigger();
+    smoke_->resetTrigger();
+    gas_->resetTrigger();
+}
 
 void SmokeGasDetector::syncName() {
     smoke_->setName(name_);

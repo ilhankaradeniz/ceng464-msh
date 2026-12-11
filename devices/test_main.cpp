@@ -10,6 +10,7 @@
 #include "Device.h"
 #include "DeviceFactory.h"
 #include "Light.h"
+#include "Sensor.h"
 #include "SoundSystem.h"
 #include "TV.h"
 
@@ -31,6 +32,20 @@ public:
     CountingObserver() : count(0) {}
     virtual void onDeviceFailure(Device&) { ++count; }
     int count;
+};
+
+// Sensör olaylarını kaydeden listener (ui'deki akışların yerine)
+class RecordingListener : public SensorListener {
+public:
+    RecordingListener() : count(0), last(NULL), event(SENSOR_MOTION) {}
+    virtual void onSensorEvent(Device& sensor, SensorEvent e) {
+        ++count;
+        last = &sensor;
+        event = e;
+    }
+    int count;
+    Device* last;
+    SensorEvent event;
 };
 
 // Soru metinlerini testte göstermemek için çıktıyı yutar
@@ -104,6 +119,74 @@ static void testCamera() {
     delete camera;
 }
 
+// Ödev 2.4: base class'tan en az iki alt sınıf, ad marka + model
+static void testCameraBrands() {
+    std::cout << "[devices] Camera markalari" << std::endl;
+    HikvisionCameraFactory hikvision;
+    XiaomiCameraFactory xiaomi;
+    CameraFactory menuDefault;
+    Device* a = hikvision.create();
+    Device* b = xiaomi.create();
+    Device* c = menuDefault.create();
+    CHECK(dynamic_cast<HikvisionCamera*>(a) != NULL);
+    CHECK(dynamic_cast<XiaomiCamera*>(b) != NULL);
+    CHECK(dynamic_cast<HikvisionCamera*>(c) != NULL);    // menüdeki (C) varsayılanı
+    CHECK(a->getName() == "Hikvision DS-2CD1043");
+    CHECK(b->getName() == "Xiaomi C200");
+    CHECK(b->getType() == DEV_CAMERA);
+    CHECK(b->getInfo() == "Motion detection: ON, FPS: 24, Night vision: Yes");
+    Device* copy = b->clone();
+    CHECK(dynamic_cast<XiaomiCamera*>(copy) != NULL);    // klon aynı marka
+    delete copy;
+    delete a;
+    delete b;
+    delete c;
+}
+
+// Adım 26: tetikleyici kameranın kendisinde
+static void testMotionSensor() {
+    std::cout << "[devices] Hareket algilama" << std::endl;
+    HikvisionCamera camera;
+    RecordingListener listener;
+    camera.addSensorListener(&listener);
+    camera.addSensorListener(&listener);          // aynı listener iki kez eklenmez
+
+    CHECK(!camera.detectMotion());                // kapalı kamera algılamaz
+    CHECK(listener.count == 0 && !camera.isTriggered());
+
+    camera.powerOn();
+    CHECK(camera.detectMotion());
+    CHECK(listener.count == 1);
+    CHECK(listener.last == &camera && listener.event == SENSOR_MOTION);
+    CHECK(camera.isTriggered());
+    camera.resetTrigger();
+    CHECK(!camera.isTriggered());
+
+    configureWith(camera, "off\n\n\n");          // motion detection OFF
+    CHECK(!camera.detectMotion() && listener.count == 1);
+    configureWith(camera, "on\n\n\n");
+
+    // Kopya listener'sız ve tetiklenmemiş başlar
+    camera.detectMotion();
+    Device* copy = camera.clone();
+    Camera* copyCamera = dynamic_cast<Camera*>(copy);
+    CHECK(copyCamera != NULL && !copyCamera->isTriggered());
+    if (copyCamera != NULL) {
+        copyCamera->powerOn();
+        int before = listener.count;
+        CHECK(copyCamera->detectMotion() && listener.count == before);
+    }
+    delete copy;
+
+    camera.setInactive();                          // bozuk kamera algılamaz
+    CHECK(!camera.detectMotion());
+    camera.setActive();
+    camera.removeSensorListener(&listener);
+    int before = listener.count;
+    camera.detectMotion();
+    CHECK(listener.count == before);               // çıkarılan listener haber almaz
+}
+
 static void testTV() {
     std::cout << "[devices] TV" << std::endl;
     SamsungTVFactory samsungFactory;
@@ -112,8 +195,8 @@ static void testTV() {
     Device* lg = lgFactory.create();
     CHECK(samsung != NULL && lg != NULL);
     CHECK(samsung->getType() == DEV_TV && lg->getType() == DEV_TV);
-    CHECK(samsung->getName() == "Samsung");
-    CHECK(lg->getName() == "LG");
+    CHECK(samsung->getName() == "Samsung QE55Q60C");   // marka + model (ödev 2.4)
+    CHECK(lg->getName() == "LG 55UR78006");
     CHECK(samsung->getInfo() == "Samsung Smart TV");
     CHECK(lg->getInfo() == "LG TV");
     CHECK(dynamic_cast<SamsungTV*>(samsung) != NULL);
@@ -136,7 +219,7 @@ static void testSoundSystem() {
     Device* sound = factory.create();
     CHECK(sound != NULL);
     CHECK(sound->getType() == DEV_SOUND);
-    CHECK(sound->getName() == "Music System");
+    CHECK(sound->getName() == "Sony MHC-V13");
     CHECK(!sound->isOn());
     CHECK(sound->powerOn() && sound->isOn());
     CHECK(sound->powerOff() && !sound->isOn());
@@ -239,12 +322,59 @@ static void testSmokeGasDetector() {
     delete device;
 }
 
+// Adım 25: tetikleyici dedektörün kendisinde, olay core'daki tek cihazdan gelir
+static void testDetectionSensor() {
+    std::cout << "[devices] Duman/gaz algilama" << std::endl;
+    Device* device = DetectorSystemFactory().create();
+    SmokeGasDetector* detector = dynamic_cast<SmokeGasDetector*>(device);
+    CHECK(detector != NULL);
+    if (detector == NULL) {
+        delete device;
+        return;
+    }
+    RecordingListener listener;
+    detector->addSensorListener(&listener);
+
+    CHECK(detector->detectSmoke());
+    CHECK(listener.count == 1);
+    CHECK(listener.last == device);                // ui SmartHome'daki cihazı görür
+    CHECK(listener.event == SENSOR_SMOKE);
+    CHECK(detector->isTriggered() && detector->getSmokeDetector().isTriggered());
+    CHECK(!detector->getGasDetector().isTriggered());
+
+    CHECK(detector->detectGas());
+    CHECK(listener.count == 2 && listener.event == SENSOR_GAS);
+
+    detector->resetTrigger();                      // kullanıcı onayladı
+    CHECK(!detector->isTriggered());
+    CHECK(!detector->getSmokeDetector().isTriggered() && !detector->getGasDetector().isTriggered());
+
+    // Kopya: listener'sız başlar ama kendi parçalarını dinler
+    Device* copy = device->clone();
+    SmokeGasDetector* copyDetector = dynamic_cast<SmokeGasDetector*>(copy);
+    CHECK(copyDetector != NULL);
+    if (copyDetector != NULL) {
+        RecordingListener copyListener;
+        copyDetector->addSensorListener(&copyListener);
+        CHECK(copyDetector->detectGas());
+        CHECK(copyListener.count == 1 && copyListener.last == copy);
+        CHECK(listener.count == 2);                // orijinalin listener'ı haber almaz
+        copyDetector->removeSensorListener(&copyListener);
+    }
+    delete copy;
+
+    device->setInactive();                         // bozuk dedektör algılamaz
+    CHECK(!detector->detectSmoke() && listener.count == 2);
+    delete device;
+}
+
 static void testAlarm() {
     std::cout << "[devices] Alarm" << std::endl;
     Alarm& alarm = Alarm::getInstance();
     CHECK(&alarm == &Alarm::getInstance());      // Singleton
     CHECK(!alarm.isRinging());
     CHECK(alarm.getInfo() == "Alarm: armed");
+    CHECK(alarm.getName() == "Bosch AMAX 2100");
     alarm.deactivate();                          // çalmıyorken etkisiz
     CHECK(!alarm.isRinging());
     alarm.activate();
@@ -323,11 +453,12 @@ static void testFactories() {
     LightFactory light;
     ChinaLightFactory china;
     CameraFactory camera;
+    XiaomiCameraFactory xiaomi;
     SamsungTVFactory samsung;
     LGTVFactory lg;
     SoundSystemFactory sound;
     DetectorSystemFactory detector;
-    const DeviceFactory* factories[] = { &light, &china, &camera, &samsung, &lg, &sound, &detector };
+    const DeviceFactory* factories[] = { &light, &china, &camera, &xiaomi, &samsung, &lg, &sound, &detector };
     const int count = sizeof(factories) / sizeof(factories[0]);
     for (int i = 0; i < count; ++i) {
         Device* device = factories[i]->create();
@@ -347,10 +478,13 @@ static void testFactories() {
 int main() {
     testLight();
     testCamera();
+    testCameraBrands();
+    testMotionSensor();
     testTV();
     testSoundSystem();
     testDetectors();
     testSmokeGasDetector();
+    testDetectionSensor();
     testAlarm();
     testChinaLight();
     testFailureNotification();

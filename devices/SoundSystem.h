@@ -4,7 +4,8 @@
 #include <string>
 #include "Device.h"
 
-// Müzik sistemi (senaryoda "Music System"). Açılışta SmartHome (Dev 2) bir tane
+// Müzik sistemi (senaryoda "Music System", adı marka ve model: "Sony MHC-V13").
+// Açılışta SmartHome (Dev 2) bir tane
 // ekler, Party modunda açılır, Evening modunda kapanır. Kritik cihaz değildir.
 class SoundSystem : public Device {
 public:

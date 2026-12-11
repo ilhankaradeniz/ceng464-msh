@@ -10,10 +10,11 @@ Evdeki cihazlar, onları üreten factory'ler ve alarm. `common` dışında hiçb
 | Light.h | `Light` | Ad, renk, parlaklık (0-100) |
 | ChinaLight.h | `ChinaLight` | Farklı konnektörlü ışık (0-255 seviye). `Device`'tan türemez |
 | ChinaLightAdapter.h | `ChinaLightAdapter` | `ChinaLight`'ı normal bir `Light` gibi gösterir |
-| Camera.h | `Camera` | Hareket algılama, FPS, gece görüşü |
+| Camera.h | `Camera`, `HikvisionCamera`, `XiaomiCamera` | Hareket algılama, FPS, gece görüşü. `detectMotion()` ile hareket algılar |
+| Sensor.h | `Sensor`, `SensorListener`, `SensorEvent` | Algılama yapan cihazların (Camera, Detector) ortak kısmı ve olay arayüzü |
 | TV.h | `TV`, `SamsungTV`, `LGTV` | Marka TV'ler |
 | SoundSystem.h | `SoundSystem` | Müzik sistemi |
-| Detector.h | `Detector`, `SmokeDetector`, `GasDetector`, `SmokeGasDetector` | Kritik cihaz: açık başlar, kapatılamaz. `SmokeGasDetector` duman ve gaz dedektörünü tek cihaz olarak tutar |
+| Detector.h | `Detector`, `SmokeDetector`, `GasDetector`, `SmokeGasDetector` | Kritik cihaz: açık başlar, kapatılamaz. `SmokeGasDetector` duman ve gaz dedektörünü tek cihaz olarak tutar. `detectSmoke()`, `detectGas()` ile algılar |
 | Alarm.h | `Alarm` | Evdeki tek alarm. `Device`'tan türemez, `DeviceManager`'a eklenmez |
 | DeviceFactory.h | `DeviceFactory` ve alt sınıfları, `DetectorFactory`, `SmokeGasDetectorFactory`, `DetectorSystemFactory` | Cihaz üretimi |
 | ConfigInput.h | `askText()` | `configure()` fonksiyonlarının ortak soru yardımcısı |
@@ -22,12 +23,13 @@ Evdeki cihazlar, onları üreten factory'ler ve alarm. `common` dışında hiçb
 
 | Pattern | Nerede | Neden |
 |---|---|---|
-| Factory Method | `DeviceFactory::create()`; `LightFactory`, `CameraFactory`, `SamsungTVFactory`, `LGTVFactory`, `SoundSystemFactory`, `ChinaLightFactory`, `DetectorSystemFactory` | Çağıran somut sınıfı bilmeden cihaz üretir (REQ5) |
+| Factory Method | `DeviceFactory::create()`; `LightFactory`, `HikvisionCameraFactory`, `XiaomiCameraFactory` (`CameraFactory` = menü varsayılanı), `SamsungTVFactory`, `LGTVFactory`, `SoundSystemFactory`, `ChinaLightFactory`, `DetectorSystemFactory` | Çağıran somut sınıfı bilmeden cihaz üretir (REQ5) |
 | Abstract Factory | `DetectorFactory`, `SmokeGasDetectorFactory` | Duman ve gaz dedektörü ayrı sınıflardır ama aynı aileden birlikte üretilir (REQ5, ödev 2.4, senaryo adım 10). Üretilen çift `SmokeGasDetector` içinde tek cihaz olarak sisteme eklenir |
 | Prototype | `Device::clone()`, her alt sınıfta | İlk cihazın ayarı sonrakilere kopyalanır (REQ10, adım 6, 8). Kopya: id 0, observer'sız, aktif; detektör açık, diğerleri kapalı başlar |
 | Singleton | `Alarm::getInstance()` | Evde tek alarm olur, değiştirilemez (REQ6) |
 | Adapter | `ChinaLightAdapter` | Farklı konnektörlü ışık sisteme normal ışık gibi bağlanır (REQ8, adım 30) |
 | Observer (subject tarafı) | `Device::attach/detach`, `setInactive()` | Cihaz bozulunca observer'lara bir kez haber verir (REQ9, adım 27). Observer'ı `core` uygular |
+| Observer (sensör olayları) | `Sensor::addSensorListener`, `SensorListener` | Tetikleyici sensörün kendisindedir: kamera hareket, dedektör duman/gaz algılayınca listener'lara haber verir (REQ13, REQ14, adım 25, 26). Listener'ı (akışları) `ui` uygular |
 
 ## Kullanım
 
@@ -53,6 +55,31 @@ home.addDevice(detector);                      // status: "Smoke and Gas Detecto
 
 Duman ve gaz dedektörü birlikte satıldığı için (ödev 2.4) quantity 1 bir çift demektir. Sisteme tek bir `DEV_DETECTOR` cihazı eklenir, ad tek kez sorulur ve iki dedektöre de verilir. Kritik cihazdır: açık başlar, `powerOff()` false döner.
 
+### Sensör olayları (adım 25, 26)
+
+Tetikleyici sensörün kendisindedir. Akışlar (ui) `SensorListener`'ı uygular ve SmartHome'daki cihaza bağlanır:
+
+```cpp
+class SecurityFlows : public SensorListener {
+public:
+    virtual void onSensorEvent(Device& sensor, SensorEvent event) {
+        if (event == SENSOR_MOTION) { /* alarm 5 sn -> ışıklar 5 sn -> polis */ }
+        else                        { /* alarm 10 sn -> ışıklar 1 sn aralıkla -> itfaiye */ }
+    }
+};
+
+Camera* camera = dynamic_cast<Camera*>(home.getDevices(DEV_CAMERA)[0]);
+camera->addSensorListener(&flows);
+camera->detectMotion();                       // adım 26: "Camera 1" olayı gelir
+
+SmokeGasDetector* detector = dynamic_cast<SmokeGasDetector*>(home.getDevices(DEV_DETECTOR)[0]);
+detector->addSensorListener(&flows);
+detector->detectSmoke();                      // adım 25: "Smoke and Gas Detector 1" olayı gelir
+detector->resetTrigger();                     // kullanıcı onaylayınca
+```
+
+Bozuk sensör algılamaz. Kamera ayrıca kapalıyken ya da motion detection OFF iken algılamaz. Kopyalanan (clone) sensör listener'sız başlar.
+
 ### Alarm
 
 ```cpp
@@ -61,7 +88,7 @@ alarm.activate();     // "ALARM! The alarm is ringing."
 alarm.deactivate();   // adım 25: kullanıcı onayladı
 ```
 
-Mesajlar varsayılan olarak `std::cout`'a yazılır. Testlerde `alarm.setOutput(stream)` ile başka bir akışa yönlendirilebilir.
+Adı `getName()`: "Bosch AMAX 2100". Mesajlar varsayılan olarak `std::cout`'a yazılır. Testlerde `alarm.setOutput(stream)` ile başka bir akışa yönlendirilebilir.
 
 ## Test
 

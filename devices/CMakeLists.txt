@@ -19,6 +19,7 @@ add_library(msh_devices
     ChinaLight.cpp
     ChinaLightAdapter.cpp
     ConfigInput.cpp
+    Sensor.cpp
 )
 
 target_include_directories(msh_devices PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

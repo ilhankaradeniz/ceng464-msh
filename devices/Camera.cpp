@@ -15,13 +15,20 @@ bool Camera::isMotionDetection() const { return motionDetection_; }
 int Camera::getFps() const { return fps_; }
 bool Camera::hasNightVision() const { return nightVision_; }
 
-Device* Camera::clone() const {
-    Camera* copy = new Camera(*this);   // config birlikte kopyalanır
-    copy->id_ = 0;                      // id'yi DeviceManager verecek
-    copy->on_ = false;                  // yeni cihaz kapalı başlar
-    copy->active_ = true;
-    copy->observers_.clear();           // observer'ı DeviceManager kendisi bağlar
-    return copy;
+void Camera::resetCopyState() {
+    id_ = 0;                // id'yi DeviceManager verecek
+    on_ = false;            // yeni cihaz kapalı başlar
+    active_ = true;         // bozuk cihazın kopyası sağlam başlar
+    observers_.clear();     // observer'ı DeviceManager kendisi bağlar
+    resetSensorCopy();      // listener'ı akışlar kendisi bağlar
+}
+
+bool Camera::detectMotion() {
+    if (!active_ || !on_ || !motionDetection_) {
+        return false;
+    }
+    trigger(*this, SENSOR_MOTION);
+    return true;
 }
 
 std::string Camera::getInfo() const {
@@ -92,4 +99,22 @@ void Camera::configure(std::istream& in, std::ostream& out) {
         }
         out << "Invalid value. Enter yes or no." << std::endl;
     }
+}
+
+HikvisionCamera::HikvisionCamera() : Camera("Hikvision DS-2CD1043", true, 24, true) {}
+HikvisionCamera::~HikvisionCamera() {}
+
+Device* HikvisionCamera::clone() const {
+    HikvisionCamera* copy = new HikvisionCamera(*this);   // config birlikte kopyalanır
+    copy->resetCopyState();
+    return copy;
+}
+
+XiaomiCamera::XiaomiCamera() : Camera("Xiaomi C200", true, 24, true) {}
+XiaomiCamera::~XiaomiCamera() {}
+
+Device* XiaomiCamera::clone() const {
+    XiaomiCamera* copy = new XiaomiCamera(*this);
+    copy->resetCopyState();
+    return copy;
 }

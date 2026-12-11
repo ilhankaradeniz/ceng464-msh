@@ -28,6 +28,8 @@ void Alarm::deactivate() {
 
 void Alarm::setOutput(std::ostream& out) { out_ = &out; }
 
+std::string Alarm::getName() const { return "Bosch AMAX 2100"; }
+
 bool Alarm::isRinging() const { return ringing_; }
 
 // Status ekranındaki satır. Core bu satırı olduğu gibi basar.

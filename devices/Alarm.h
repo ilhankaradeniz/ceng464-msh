@@ -14,6 +14,9 @@ public:
     void deactivate();    // kullanıcı onayladı (senaryo adım 25)
     bool isRinging() const;
 
+    // Marka ve model (ödev 2.4): "Bosch AMAX 2100"
+    std::string getName() const;
+
     // Status ekranında görünen satır
     std::string getInfo() const;
 

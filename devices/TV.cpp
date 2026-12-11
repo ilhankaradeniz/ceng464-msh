@@ -1,6 +1,6 @@
 #include "TV.h"
 
-TV::TV(const std::string& model) : Device(DEV_TV, model) {}
+TV::TV(const std::string& name) : Device(DEV_TV, name) {}
 
 TV::~TV() {}
 
@@ -11,7 +11,7 @@ void TV::resetCopyState() {
     observers_.clear();     // observer'ı DeviceManager kendisi bağlar
 }
 
-SamsungTV::SamsungTV() : TV("Samsung") {}
+SamsungTV::SamsungTV() : TV("Samsung QE55Q60C") {}
 
 SamsungTV::~SamsungTV() {}
 
@@ -25,7 +25,7 @@ std::string SamsungTV::getInfo() const {
     return "Samsung Smart TV";
 }
 
-LGTV::LGTV() : TV("LG") {}
+LGTV::LGTV() : TV("LG 55UR78006") {}
 
 LGTV::~LGTV() {}
 
