@@ -14,10 +14,19 @@ public:
     virtual Device* create() const = 0;
 };
 
-class LightFactory : public DeviceFactory {
+// Işık markaları (ödev 2.4: marka alt sınıfları, ad = marka + model)
+class PhilipsLightFactory : public DeviceFactory {
 public:
     virtual Device* create() const;
 };
+
+class OsramLightFactory : public DeviceFactory {
+public:
+    virtual Device* create() const;
+};
+
+// Menüdeki (L)ight: senaryo adım 5 marka sormaz, varsayılan Philips'tir.
+class LightFactory : public PhilipsLightFactory {};
 
 // Çin ışığı: farklı konnektör, Adapter ile Device'a uyarlanır (senaryo adım 30)
 class ChinaLightFactory : public DeviceFactory {

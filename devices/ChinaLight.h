@@ -16,6 +16,7 @@ public:
     int getLevel() const;
 
     std::string getConnectorType() const;
+    std::string getBrandModel() const;   // marka ve model (ödev 2.4)
 
 private:
     bool switchedOn_;

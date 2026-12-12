@@ -1,8 +1,8 @@
 #include <iostream>
 #include "ChinaLightAdapter.h"
 
-ChinaLightAdapter::ChinaLightAdapter(const std::string& name, const std::string& color, int illum)
-    : Light(name, color, illum) {
+ChinaLightAdapter::ChinaLightAdapter(const std::string& label, const std::string& color, int illum)
+    : Light(ChinaLight().getBrandModel(), label, color, illum) {
     syncLevel();
 }
 
@@ -34,11 +34,8 @@ bool ChinaLightAdapter::powerOff() {
 
 Device* ChinaLightAdapter::clone() const {
     ChinaLightAdapter* copy = new ChinaLightAdapter(*this);   // config ve ChinaLight birlikte kopyalanır
-    copy->id_ = 0;                    // id'yi DeviceManager verecek
-    copy->on_ = false;                // yeni cihaz kapalı başlar
-    copy->active_ = true;
+    copy->resetCopyState();
     copy->light_.switchOff();
-    copy->observers_.clear();         // observer'ı DeviceManager kendisi bağlar
     return copy;
 }
 

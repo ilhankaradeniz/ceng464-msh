@@ -19,3 +19,4 @@ void ChinaLight::setLevel(int level) {
 int ChinaLight::getLevel() const { return level_; }
 
 std::string ChinaLight::getConnectorType() const { return "China connector"; }
+std::string ChinaLight::getBrandModel() const { return "Opple LED A60"; }

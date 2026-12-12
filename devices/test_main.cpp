@@ -57,8 +57,10 @@ static void configureWith(Device& device, const std::string& input) {
 
 static void testLight() {
     std::cout << "[devices] Light" << std::endl;
-    Light light("Chandelier", "White", 80);
+    PhilipsLight light("Chandelier", "White", 80);
     CHECK(light.getType() == DEV_LIGHT);
+    CHECK(light.getName() == "Philips Hue White A60");   // marka + model (ödev 2.4)
+    CHECK(light.getLabel() == "Chandelier");              // kullanıcının verdiği ad (adım 5)
     CHECK(light.getInfo() == "Chandelier, White, 80%");
     CHECK(!light.isOn());
 
@@ -68,6 +70,8 @@ static void testLight() {
     Device* copy = light.clone();
     CHECK(copy != NULL);
     CHECK(copy->getInfo() == light.getInfo());
+    CHECK(copy->getName() == "Philips Hue White A60");
+    CHECK(dynamic_cast<PhilipsLight*>(copy) != NULL);    // kopya aynı markadan
     CHECK(copy->getId() == 0);
     CHECK(!copy->isOn());
     CHECK(light.isOn() && light.getId() == 1);   // orijinal etkilenmez
@@ -76,6 +80,7 @@ static void testLight() {
     // configure: boş satır varsayılanı korur, geçersiz değer tekrar sorulur
     configureWith(light, "Lamp\n\n150\nabc\n55\n");
     CHECK(light.getInfo() == "Lamp, White, 55%");
+    CHECK(light.getName() == "Philips Hue White A60");   // ad değişince marka-model değişmez
     configureWith(light, "");                    // giriş biterse değişmez
     CHECK(light.getInfo() == "Lamp, White, 55%");
 
@@ -96,6 +101,24 @@ static void testLight() {
     CHECK(fresh->isActive());
     CHECK(!light.isActive());
     delete fresh;
+}
+
+// Işık markaları (ödev 2.4): menüdeki (L)ight varsayılan Philips'tir
+static void testLightBrands() {
+    std::cout << "[devices] Light markalari" << std::endl;
+    Device* philips = LightFactory().create();
+    Device* osram = OsramLightFactory().create();
+    CHECK(dynamic_cast<PhilipsLight*>(philips) != NULL);
+    CHECK(dynamic_cast<OsramLight*>(osram) != NULL);
+    CHECK(philips->getName() == "Philips Hue White A60");
+    CHECK(osram->getName() == "Osram LED Star A60");
+    CHECK(philips->getInfo() == "Chandelier, White, 80%");   // adım 5 varsayılanları
+    CHECK(osram->getInfo() == philips->getInfo());
+    Device* copy = osram->clone();
+    CHECK(dynamic_cast<OsramLight*>(copy) != NULL && copy->getName() == osram->getName());
+    delete copy;
+    delete osram;
+    delete philips;
 }
 
 static void testCamera() {
@@ -241,6 +264,8 @@ static void testDetectors() {
     CHECK(smoke->getType() == DEV_DETECTOR && gas->getType() == DEV_DETECTOR);
     CHECK(smoke->getInfo() == "S&G Detector (Smoke)");
     CHECK(gas->getInfo() == "S&G Detector (Gas)");
+    CHECK(smoke->getName() == "Kidde 29HD");              // marka + model (ödev 2.4)
+    CHECK(gas->getName() == "Kidde KN-COEG-3");
 
     // REQ6: kritik, açık başlar, kapatılamaz
     CHECK(smoke->isCritical() && gas->isCritical());
@@ -250,8 +275,9 @@ static void testDetectors() {
 
     configureWith(*smoke, "Kitchen\n");
     CHECK(smoke->getInfo() == "Kitchen (Smoke)");
+    CHECK(smoke->getName() == "Kidde 29HD");              // ad değişince marka-model değişmez
     configureWith(*gas, "\n");
-    CHECK(gas->getName() == "S&G Detector");
+    CHECK(gas->getInfo() == "S&G Detector (Gas)");
 
     smoke->setId(3);
     Device* copy = smoke->clone();
@@ -283,7 +309,8 @@ static void testSmokeGasDetector() {
         return;
     }
     CHECK(device->getType() == DEV_DETECTOR);     // core'da tek "Smoke and Gas Detector 1"
-    CHECK(device->getName() == "S&G Detector");
+    CHECK(device->getName() == "Kidde 29HD + Kidde KN-COEG-3");   // aileden gelen marka-model
+    CHECK(detector->getLabel() == "S&G Detector");
     CHECK(device->getInfo() == "S&G Detector (Smoke + Gas)");
 
     // İçinde aileden üretilmiş iki ayrı sınıf var (ödev 2.4)
@@ -303,7 +330,8 @@ static void testSmokeGasDetector() {
     CHECK(detector->getSmokeDetector().getInfo() == "Hall (Smoke)");
     CHECK(detector->getGasDetector().getInfo() == "Hall (Gas)");
     configureWith(*device, "\n");                // boş satır adı korur
-    CHECK(device->getName() == "Hall");
+    CHECK(detector->getLabel() == "Hall");
+    CHECK(device->getName() == "Kidde 29HD + Kidde KN-COEG-3");
 
     // Prototype: kopya iki dedektörü de kendi kopyalarıyla taşır
     device->setId(1);
@@ -314,6 +342,7 @@ static void testSmokeGasDetector() {
     if (copyDetector != NULL) {
         CHECK(copy->getId() == 0 && copy->isOn() && copy->isActive());
         CHECK(copy->getInfo() == "Hall (Smoke + Gas)");
+        CHECK(copy->getName() == device->getName());
         CHECK(&copyDetector->getSmokeDetector() != &detector->getSmokeDetector());
         CHECK(copyDetector->getGasDetector().getInfo() == "Hall (Gas)");
     }
@@ -411,6 +440,7 @@ static void testChinaLight() {
         return;
     }
     CHECK(adapter->getInfo() == "Chandelier, White, 80%, China connector");
+    CHECK(adapter->getName() == "Opple LED A60");        // marka-model adaptee'den gelir
     CHECK(adapter->getConnector().getLevel() == 204);   // 80% -> 0-255 seviyesi
 
     CHECK(adapter->powerOn() && adapter->getConnector().isSwitchedOn());   // adım 31
@@ -433,7 +463,7 @@ static void testChinaLight() {
 
 static void testFailureNotification() {
     std::cout << "[devices] Ariza bildirimi" << std::endl;
-    Light light("Chandelier", "White", 80);
+    PhilipsLight light("Chandelier", "White", 80);
     CountingObserver observer;
     light.attach(&observer);
     light.attach(&observer);                     // aynı observer iki kez eklenmez
@@ -451,6 +481,7 @@ static void testFailureNotification() {
 static void testFactories() {
     std::cout << "[devices] Factory'ler NULL donmez" << std::endl;
     LightFactory light;
+    OsramLightFactory osram;
     ChinaLightFactory china;
     CameraFactory camera;
     XiaomiCameraFactory xiaomi;
@@ -458,7 +489,7 @@ static void testFactories() {
     LGTVFactory lg;
     SoundSystemFactory sound;
     DetectorSystemFactory detector;
-    const DeviceFactory* factories[] = { &light, &china, &camera, &xiaomi, &samsung, &lg, &sound, &detector };
+    const DeviceFactory* factories[] = { &light, &osram, &china, &camera, &xiaomi, &samsung, &lg, &sound, &detector };
     const int count = sizeof(factories) / sizeof(factories[0]);
     for (int i = 0; i < count; ++i) {
         Device* device = factories[i]->create();
@@ -477,6 +508,7 @@ static void testFactories() {
 
 int main() {
     testLight();
+    testLightBrands();
     testCamera();
     testCameraBrands();
     testMotionSensor();

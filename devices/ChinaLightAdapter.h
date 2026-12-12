@@ -9,7 +9,8 @@
 // Sistem bunu normal bir ışık gibi kullanır (DEV_LIGHT, Light 11), açma/kapama ve parlaklık çağrıları ChinaLight'ın kendi arayüzüne çevrilir
 class ChinaLightAdapter : public Light {
 public:
-    ChinaLightAdapter(const std::string& name, const std::string& color, int illum);
+    // Marka-model (getName) adaptee'den gelir: ChinaLight::getBrandModel()
+    ChinaLightAdapter(const std::string& label, const std::string& color, int illum);
     virtual ~ChinaLightAdapter();
 
     virtual bool powerOn();

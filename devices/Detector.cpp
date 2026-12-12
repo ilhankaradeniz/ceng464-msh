@@ -2,7 +2,8 @@
 #include "Detector.h"
 #include "DeviceFactory.h"
 
-Detector::Detector(const std::string& name) : Device(DEV_DETECTOR, name) {
+Detector::Detector(const std::string& brandModel, const std::string& label)
+    : Device(DEV_DETECTOR, brandModel), label_(label) {
     on_ = true;             // dedektör hep açık, kapatılamaz
 }
 
@@ -26,23 +27,24 @@ bool Detector::raise(SensorEvent event) {
 }
 
 void Detector::configure(std::istream& in, std::ostream& out) {
-    out << "Detector name [" << name_ << "]: ";
+    out << "Detector name [" << label_ << "]: ";
     std::string line;
     if (!std::getline(in, line)) {
         return;
     }
-    if (!line.empty()) {
-        name_ = line;
+    setLabel(line);         // boş satır mevcut adı korur
+}
+
+const std::string& Detector::getLabel() const { return label_; }
+
+void Detector::setLabel(const std::string& label) {
+    if (!label.empty()) {
+        label_ = label;
     }
 }
 
-void Detector::setName(const std::string& name) {
-    if (!name.empty()) {
-        name_ = name;
-    }
-}
-
-SmokeDetector::SmokeDetector(const std::string& name) : Detector(name) {}
+SmokeDetector::SmokeDetector(const std::string& brandModel, const std::string& label)
+    : Detector(brandModel, label) {}
 SmokeDetector::~SmokeDetector() {}
 
 Device* SmokeDetector::clone() const {
@@ -54,10 +56,11 @@ Device* SmokeDetector::clone() const {
 bool SmokeDetector::detectSmoke() { return raise(SENSOR_SMOKE); }
 
 std::string SmokeDetector::getInfo() const {
-    return name_ + " (Smoke)";
+    return label_ + " (Smoke)";
 }
 
-GasDetector::GasDetector(const std::string& name) : Detector(name) {}
+GasDetector::GasDetector(const std::string& brandModel, const std::string& label)
+    : Detector(brandModel, label) {}
 GasDetector::~GasDetector() {}
 
 Device* GasDetector::clone() const {
@@ -69,15 +72,16 @@ Device* GasDetector::clone() const {
 bool GasDetector::detectGas() { return raise(SENSOR_GAS); }
 
 std::string GasDetector::getInfo() const {
-    return name_ + " (Gas)";
+    return label_ + " (Gas)";
 }
 
 // Abstract Factory'nin ürettiği aile tek cihaz olarak tutulur (adım 10).
 SmokeGasDetector::SmokeGasDetector(const DetectorFactory& family)
-    : Detector("S&G Detector"),
+    : Detector("", "S&G Detector"),
       smoke_(family.createSmokeDetector()),
       gas_(family.createGasDetector()) {
-    syncName();
+    name_ = smoke_->getName() + " + " + gas_->getName();   // marka-model aileden gelir
+    syncLabel();
     listenToParts();
 }
 
@@ -117,14 +121,14 @@ void SmokeGasDetector::resetTrigger() {
     gas_->resetTrigger();
 }
 
-void SmokeGasDetector::syncName() {
-    smoke_->setName(name_);
-    gas_->setName(name_);
+void SmokeGasDetector::syncLabel() {
+    smoke_->setLabel(label_);
+    gas_->setLabel(label_);
 }
 
 void SmokeGasDetector::configure(std::istream& in, std::ostream& out) {
     Detector::configure(in, out);   // "Detector name [S&G Detector]: " bir kez sorulur
-    syncName();
+    syncLabel();
 }
 
 Device* SmokeGasDetector::clone() const {
@@ -134,5 +138,5 @@ Device* SmokeGasDetector::clone() const {
 }
 
 std::string SmokeGasDetector::getInfo() const {
-    return name_ + " (Smoke + Gas)";
+    return label_ + " (Smoke + Gas)";
 }
