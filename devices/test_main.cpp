@@ -423,7 +423,7 @@ static void testAlarm() {
     out.str("");
     alarm.deactivate();
     alarm.deactivate();
-    CHECK(out.str() == "The alarm is acknowledged and stopped.\n");
+    CHECK(out.str() == "The alarm is stopped.\n");
     alarm.setOutput(std::cout);                  // singleton, sonraki kodu etkilemesin
 }
 

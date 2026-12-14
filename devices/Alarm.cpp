@@ -23,7 +23,7 @@ void Alarm::deactivate() {
         return;
     }
     ringing_ = false;
-    *out_ << "The alarm is acknowledged and stopped." << std::endl;
+    *out_ << "The alarm is stopped." << std::endl;
 }
 
 void Alarm::setOutput(std::ostream& out) { out_ = &out; }
