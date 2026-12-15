@@ -11,7 +11,17 @@ add_library(msh_devices
     Device.cpp
     DeviceFactory.cpp
     Alarm.cpp
+    Light.cpp
+    Camera.cpp
+    TV.cpp
+    SoundSystem.cpp
+    Detector.cpp
+    ChinaLight.cpp
+    ChinaLightAdapter.cpp
+    ConfigInput.cpp
+    Sensor.cpp
 )
+
 target_include_directories(msh_devices PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(msh_devices PUBLIC msh_common)
 
