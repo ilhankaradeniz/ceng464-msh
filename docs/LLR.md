@@ -1,41 +1,37 @@
 # MSH Low-Level Requirements (LLR)
 
 Numbering: LLR-<MODULE>-<no>. COM = common, DEV = devices, CORE = core, UI = ui.
-Status: CORE is implemented and tested. DEV and UI are drafts; their developers review them.
+An id is never reused: a requirement that moves to another module keeps a note in "Moved requirements".
+Status: CORE and DEV are implemented and tested. UI: emergency flows are implemented and tested, the menu is in progress.
 "Scenario" lists the steps of The Scenario.pdf in which the requirement is visible.
 
 ## common (Logger), owner: integrator
 
 | ID | Requirement | REQ | Test | Scenario |
 |---|---|---|---|---|
-| LLR-COM-01 | The MSH shall create the log file when it starts. | REQ4 | - | 1 |
-| LLR-COM-02 | The MSH shall write one log entry for every menu operation. | REQ4 | - | - |
-| LLR-COM-03 | The MSH shall close the log file when it shuts down. | REQ4 | - | - |
+| LLR-COM-01 | The MSH shall create the log file when it starts. | REQ4 | common_test: testOpenCreatesFile | 1 |
+| LLR-COM-02 | The MSH shall write one log entry for every menu operation. | REQ4 | common_test: testLogWritesLines | - |
+| LLR-COM-03 | The MSH shall close the log file when it shuts down. | REQ4 | common_test: testCloseStopsLogging | - |
 
-## devices (draft, dev1 reviews)
+## devices (implemented, dev1)
 
 | ID | Requirement | REQ | Test | Scenario |
 |---|---|---|---|---|
-| LLR-DEV-01 | The MSH shall derive every device from the Device base class and refer to concrete devices through Device pointers. | REQ5 | - | - |
-| LLR-DEV-02 | The MSH shall provide at least two concrete classes for each device kind (e.g. Samsung TV and LG TV). | REQ5 | - | 9, 14 |
-| LLR-DEV-03 | The MSH shall create the smoke detector and the gas detector together as one product family. | REQ5 | - | 10 |
-| LLR-DEV-04 | Each device shall have a name made of brand and model, and a data field that shows its output or state. | REQ5 | - | 4, 12 |
-| LLR-DEV-05 | The MSH shall have exactly one alarm instance, which cannot be replaced. | REQ5 | - | 25, 26 |
-| LLR-DEV-06 | Each device shall keep a power state with the values on and off. | REQ6 | - | 12 |
-| LLR-DEV-07 | The MSH shall refuse to power off the smoke detector, the gas detector and the alarm. | REQ6 | - | - |
-| LLR-DEV-08 | The MSH shall refuse to power on a device whose operation mode is inactive. | REQ6 | - | - |
-| LLR-DEV-09 | Each device shall support changing its operation mode between active and inactive. | REQ9 | - | 27 |
-| LLR-DEV-10 | WHEN a device becomes inactive, it shall notify its observers exactly once. | REQ9 | core: testFailureObserver | 27 |
-| LLR-DEV-11 | WHEN more than one device of the same type is added, the MSH shall ask the user whether to copy the configuration of the first device to the next ones, and copy it if the answer is yes. | REQ10 | - | 6, 8 |
-| LLR-DEV-12 | The configuration shall include name, color and illumination for a light, and motion detection, FPS and night vision for a camera. | REQ10 | - | 5, 7 |
-| LLR-DEV-13 | WHEN the camera detects motion while the security system is active, the MSH shall activate the alarm for 5 seconds, then turn on all lights in the system for 5 seconds, then display "A call is placed to Police.". | REQ13 | - | 26 |
-| LLR-DEV-14 | Each step of the security sequence shall last a few seconds before the next step starts. | REQ13 | - | 26 |
-| LLR-DEV-15 | WHEN the smoke or gas detector detects something, the MSH shall activate the alarm for 10 seconds. | REQ14 | - | 25 |
-| LLR-DEV-16 | WHEN the user acknowledges the alarm with a key press within 10 seconds, the MSH shall skip the remaining steps of the detection sequence. | REQ14 | - | 25 |
-| LLR-DEV-17 | WHILE the alarm is not closed by the user, the MSH shall turn the lights on and off with a 1 second interval. | REQ15 | - | - |
-| LLR-DEV-18 | WHEN the user does not acknowledge the lighting, the MSH shall call the fire station. | REQ16 | - | - |
-| LLR-DEV-19 | The MSH shall connect a light with a different connector (China light) through an adapter, so that it is used like any other light. | REQ5, REQ8 | - | 30 |
-| LLR-DEV-20 | The MSH shall allow an inactive device to be powered off. | REQ6 | - | 28 |
+| LLR-DEV-01 | The MSH shall derive every device from the Device base class and refer to concrete devices through Device pointers. | REQ5 | devices_test | - |
+| LLR-DEV-02 | The MSH shall provide a base class for lights, cameras, TVs and detectors, each with at least two concrete derived classes (Light: PhilipsLight, OsramLight; Camera: HikvisionCamera, XiaomiCamera; TV: SamsungTV, LGTV; Detector: SmokeDetector, GasDetector). | REQ5 | devices_test: Light/Camera markalari, TV, Detector | 9, 14 |
+| LLR-DEV-03 | The MSH shall create the smoke detector and the gas detector together as one product family and add them to the system as one Smoke and Gas Detector device. | REQ5 | devices_test: SmokeGasDetector | 10 |
+| LLR-DEV-04 | Each device shall have a name made of brand and model (e.g. "Philips Hue White A60"), a label entered by the user or set to a default value (e.g. "Chandelier", "S&G Detector"), and data fields that show its power state, its operation state and its configuration. | REQ5 | devices_test | 4, 12 |
+| LLR-DEV-05 | The MSH shall have exactly one alarm instance, which cannot be replaced. | REQ5 | devices_test: Alarm | 25, 26 |
+| LLR-DEV-06 | Each device shall keep a power state with the values on and off. | REQ6 | devices_test | 12 |
+| LLR-DEV-07 | The MSH shall refuse to power off the smoke and gas detector and the alarm. | REQ6 | devices_test: Detector | - |
+| LLR-DEV-08 | The MSH shall refuse to power on a device whose operation mode is inactive. | REQ6 | devices_test: Ariza bildirimi | - |
+| LLR-DEV-09 | Each device shall support changing its operation mode between active and inactive. | REQ9 | devices_test: Ariza bildirimi | 27 |
+| LLR-DEV-10 | WHEN a device becomes inactive, it shall notify its observers exactly once. | REQ9 | core_test: testFailureObserver | 27 |
+| LLR-DEV-12 | The configuration shall include color and illumination for a light, and motion detection, FPS and night vision for a camera. | REQ10 | devices_test: Light, Camera | 5, 7 |
+| LLR-DEV-19 | The MSH shall connect a light with a different connector (China light) through an adapter, so that it is used like any other light. | REQ5, REQ8 | devices_test: ChinaLightAdapter | 30 |
+| LLR-DEV-20 | The MSH shall allow an inactive device to be powered off. | REQ6 | devices_test: Ariza bildirimi | 28 |
+| LLR-DEV-21 | WHEN a camera detects motion, or the smoke and gas detector detects smoke or gas, the device shall notify its sensor listeners with the event type. | REQ13, REQ14 | devices_test: Hareket algilama, Duman/gaz algilama | 25, 26 |
+| LLR-DEV-22 | A camera shall not detect motion while it is inactive, powered off or its motion detection is off; a detector shall not detect while it is inactive. | REQ13, REQ14 | devices_test: Hareket algilama, Duman/gaz algilama | - |
 
 ## core (implemented, dev2)
 
@@ -64,7 +60,7 @@ Status: CORE is implemented and tested. DEV and UI are drafts; their developers 
 | LLR-CORE-21 | WHEN the user selects the current state again, the MSH shall not add a new entry to the state list. | REQ11 | testSameStateIgnored | - |
 | LLR-CORE-22 | Changing the state shall not change the mode, and changing the mode shall not change the state. | REQ7, REQ11 | - | 24 |
 
-## ui (draft, dev3 reviews)
+## ui (flows implemented, menu in progress, dev3)
 
 | ID | Requirement | REQ | Test | Scenario |
 |---|---|---|---|---|
@@ -84,6 +80,27 @@ Status: CORE is implemented and tested. DEV and UI are drafts; their developers 
 | LLR-UI-14 | WHEN the user adds a TV, the MSH shall ask for the brand (Samsung or LG). | REQ3, REQ5 | - | 9, 11, 14 |
 | LLR-UI-15 | WHEN the state changes, the MSH shall display the new state, e.g. "State changed to Sleep". | REQ11 | - | 21-23 |
 | LLR-UI-16 | The MSH shall provide a way to trigger the simulated events (smoke detection, motion detection, device failure). | REQ9, REQ13, REQ14 | - | 25-27 |
+| LLR-UI-17 | WHEN the camera detects motion while the security system is active, the MSH shall activate the alarm for 5 seconds, then turn on all lights in the system for 5 seconds, then display "A call is placed to Police.". | REQ13 | ui_test: Guvenlik akisi | 26 |
+| LLR-UI-18 | Each step of the security sequence shall last a few seconds before the next step starts. | REQ13 | ui_test: Guvenlik akisi | 26 |
+| LLR-UI-19 | WHEN the smoke and gas detector detects smoke or gas, the MSH shall activate the alarm for 10 seconds. | REQ14 | ui_test: Algilama | 25 |
+| LLR-UI-20 | WHEN the user acknowledges the alarm with a key press within 10 seconds, the MSH shall skip the remaining steps of the detection sequence. | REQ14 | ui_test: Algilama alarm 10 sn icinde onaylanir | 25 |
+| LLR-UI-21 | WHILE the alarm is not closed by the user, the MSH shall turn the lights on and off with a 1 second interval. | REQ15 | ui_test: Algilama isiklar yanip sonerken onaylanir | - |
+| LLR-UI-22 | WHEN the user does not acknowledge the lighting, the MSH shall call the fire station. | REQ16 | ui_test: Algilama onay yoksa itfaiye aranir | - |
+| LLR-UI-23 | WHEN more than one device of the same type is added, the MSH shall ask the user whether to copy the configuration of the first device to the next ones, and copy it if the answer is yes. | REQ10 | - | 6, 8 |
+| LLR-UI-24 | WHEN a security or detection sequence ends, the MSH shall stop the alarm and return every light to the power state it had before the sequence. | REQ13, REQ14 | ui_test: Guvenlik akisi sonunda isiklar eski haline doner | - |
+| LLR-UI-25 | The user shall not be able to interrupt the security sequence. | REQ13 | ui_test: Guvenlik akisi | 26 |
+
+## Moved requirements
+
+| Old ID | New ID | Reason |
+|---|---|---|
+| DEV-11 | UI-23 | devices provides clone(); the menu asks the question. |
+| DEV-13 | UI-17 | The security sequence is implemented in ui (SecurityFlow). |
+| DEV-14 | UI-18 | Same as above. |
+| DEV-15 | UI-19 | The detection sequence is implemented in ui (DetectionFlow). |
+| DEV-16 | UI-20 | Same as above. |
+| DEV-17 | UI-21 | Same as above. |
+| DEV-18 | UI-22 | Same as above. |
 
 ## Trace: REQ -> LLR
 
@@ -98,19 +115,24 @@ Status: CORE is implemented and tested. DEV and UI are drafts; their developers 
 | REQ7 | CORE-01, CORE-07..13, CORE-22, UI-09 |
 | REQ8 | DEV-19, CORE-03, CORE-04, CORE-05, CORE-13, UI-04, UI-12, UI-13 |
 | REQ9 | DEV-09, DEV-10, CORE-14, CORE-15, CORE-16, UI-11, UI-16 |
-| REQ10 | DEV-11, DEV-12 |
+| REQ10 | DEV-12, UI-23 |
 | REQ11 | CORE-01, CORE-17, CORE-18, CORE-20, CORE-21, CORE-22, UI-15 |
 | REQ12 | CORE-19, CORE-20 |
-| REQ13 | DEV-13, DEV-14, UI-16 |
-| REQ14 | DEV-15, DEV-16, UI-16 |
-| REQ15 | DEV-17 |
-| REQ16 | DEV-18 |
+| REQ13 | DEV-21, DEV-22, UI-16, UI-17, UI-18, UI-24, UI-25 |
+| REQ14 | DEV-21, DEV-22, UI-16, UI-19, UI-20, UI-24 |
+| REQ15 | UI-21 |
+| REQ16 | UI-22 |
 
 ## Open questions (team decides)
 
 1. How is the security system activated? The menu has no item for it. Proposal: it is active while a camera is on.
 2. Scenario step 14 selects Samsung but prints "LG TV added.". Proposal: treat it as LG and note it in the report.
 3. TV messages differ: "Samsung Smart TV added." (step 9) and "Samsung added." (step 11). Proposal: one format, "<Brand> TV added.".
-4. How are simulated events triggered (UI-16)? Proposal: a hidden menu item [0] Simulate Event.
+4. How does the user trigger simulated events from the menu (UI-16)? The devices side exists (detectMotion, detectSmoke, setInactive). Proposal: a hidden menu item [0] Simulate Event.
 5. How is the China light selected (DEV-19)? Proposal: ask for the connector type when a light is added.
 6. When is the notification type selected (UI-11): at startup or from the menu?
+
+## Resolved questions
+
+- Smoke and gas detector in the status screen: one device, "Smoke and Gas Detector 1" (DetectorSystemFactory, dev1).
+- Owner of the security and detection sequences: ui (EmergencyFlow, SecurityFlow, DetectionFlow, dev3).
