@@ -1,11 +1,13 @@
-// GEÇİCİ İSKELET: Developer 3 bu dosyanın içini dolduracak.
+// Menu: programın menüsü (Dev 3). Asıl döngü MenuInvoker'da; Menu onu klavye,
+// ekran ve gerçek saatle çalıştırır.
 #include <iostream>
 #include "Menu.h"
 
-Menu::Menu(SmartHome& home) : home_(home) {}
+Menu::Menu(SmartHome& home)
+    : home_(home), timer_(), invoker_(home, std::cin, std::cout, timer_) {}
+
 Menu::~Menu() {}
 
 void Menu::run() {
-    std::cout << "MY SWEET HOME (MSH)" << std::endl;
-    std::cout << "[iskelet] Menu henuz yazilmadi." << std::endl;
+    invoker_.run();
 }
