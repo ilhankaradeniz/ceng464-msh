@@ -4,7 +4,12 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include "Camera.h"
 #include "DetectionFlow.h"
+#include "Detector.h"
+#include "DeviceFactory.h"
+#include "EmergencyDispatcher.h"
+#include "SmartHome.h"
 #include "Device.h"
 #include "SecurityFlow.h"
 #include "Timer.h"
@@ -191,6 +196,83 @@ static void testNoLights() {
     CHECK(contains(out.str(), "Police") && contains(out.str(), "Fire Station"));
 }
 
+// ---- EmergencyDispatcher (integrator): gerçek SmartHome ve gerçek cihazlarla ----
+
+// Ev: 2 ışık, 1 kamera, 1 duman-gaz dedektörü. Normal modda ışıklar açık başlar.
+struct SensorHouse {
+    SensorHouse() {
+        home.addDevice(LightFactory().create());
+        home.addDevice(LightFactory().create());
+        camera = dynamic_cast<Camera*>(CameraFactory().create());
+        detector = dynamic_cast<SmokeGasDetector*>(DetectorSystemFactory().create());
+        home.addDevice(camera);
+        home.addDevice(detector);
+        lights = home.getDevices(DEV_LIGHT);
+    }
+    SmartHome home;
+    Camera* camera;                 // sahibi home
+    SmokeGasDetector* detector;     // sahibi home
+    std::vector<Device*> lights;
+};
+
+static void testDispatcherMotion() {
+    std::cout << "[ui] Kopru: kamera hareket algilar -> guvenlik akisi (adim 26)" << std::endl;
+    SensorHouse house;
+    FakeTimer timer(house.lights, 0);
+    std::ostringstream out;
+    EmergencyDispatcher dispatcher(house.home, timer, out);
+    dispatcher.watch(*house.camera);
+
+    CHECK(house.camera->detectMotion());
+    CHECK(contains(out.str(), "Motion detected by Camera 1."));
+    CHECK(contains(out.str(), "A call is placed to Police."));
+    CHECK(timer.seconds.size() == 2);
+    CHECK(!house.camera->isTriggered());   // akış bitince sensör sıfırlanır
+}
+
+static void testDispatcherSmoke() {
+    std::cout << "[ui] Kopru: duman algilanir, kullanici onaylar (adim 25)" << std::endl;
+    SensorHouse house;
+    FakeTimer timer(house.lights, 1);   // ilk beklemede Enter
+    std::ostringstream out;
+    EmergencyDispatcher dispatcher(house.home, timer, out);
+    dispatcher.watch(*house.detector);
+
+    CHECK(house.detector->detectSmoke());
+    CHECK(contains(out.str(), "Smoke detected by Smoke and Gas Detector 1."));
+    CHECK(contains(out.str(), "stopped by the user"));
+    CHECK(!contains(out.str(), "Fire Station"));
+}
+
+static void testDispatcherIgnoresUnwatched() {
+    std::cout << "[ui] Kopru: dinlenmeyen ya da kapali kamera akis baslatmaz" << std::endl;
+    SensorHouse house;
+    FakeTimer timer(house.lights, 0);
+    std::ostringstream out;
+    EmergencyDispatcher dispatcher(house.home, timer, out);
+
+    house.camera->detectMotion();          // watch() çağrılmadı
+    CHECK(out.str().empty());
+
+    dispatcher.watch(*house.camera);
+    house.camera->powerOff();
+    CHECK(!house.camera->detectMotion());  // kapalı kamera algılamaz (DEV-22)
+    CHECK(out.str().empty());
+}
+
+static void testDispatcherUnwatchesOnDestroy() {
+    std::cout << "[ui] Kopru: yok edilince sensorlerden ayrilir (sarkan isaretci yok)" << std::endl;
+    SensorHouse house;
+    FakeTimer timer(house.lights, 0);
+    std::ostringstream out;
+    {
+        EmergencyDispatcher dispatcher(house.home, timer, out);
+        dispatcher.watch(*house.camera);
+    }   // dispatcher burada yok edilir, kamera hâlâ yaşıyor
+    CHECK(house.camera->detectMotion());   // silinmiş listener çağrılsaydı tanımsız davranış olurdu
+    CHECK(out.str().empty());
+}
+
 int main() {
     testSecuritySequence();
     testSecurityRestoresLights();
@@ -198,6 +280,10 @@ int main() {
     testDetectionAcknowledgedWhileBlinking();
     testDetectionCallsFireStation();
     testNoLights();
+    testDispatcherMotion();
+    testDispatcherSmoke();
+    testDispatcherIgnoresUnwatched();
+    testDispatcherUnwatchesOnDestroy();
     std::cout << (g_checks - g_failures) << "/" << g_checks << " kontrol gecti" << std::endl;
     return g_failures == 0 ? 0 : 1;
 }
