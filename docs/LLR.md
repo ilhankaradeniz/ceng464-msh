@@ -9,9 +9,9 @@ Status: CORE and DEV are implemented and tested. UI: emergency flows are impleme
 
 | ID | Requirement | REQ | Test | Scenario |
 |---|---|---|---|---|
-| LLR-COM-01 | The MSH shall create the log file when it starts. | REQ4 | - | 1 |
-| LLR-COM-02 | The MSH shall write one log entry for every menu operation. | REQ4 | - | - |
-| LLR-COM-03 | The MSH shall close the log file when it shuts down. | REQ4 | - | - |
+| LLR-COM-01 | The MSH shall create the log file when it starts. | REQ4 | common_test: testOpenCreatesFile | 1 |
+| LLR-COM-02 | The MSH shall write one log entry for every menu operation. | REQ4 | common_test: testLogWritesLines | - |
+| LLR-COM-03 | The MSH shall close the log file when it shuts down. | REQ4 | common_test: testCloseStopsLogging | - |
 
 ## devices (implemented, dev1)
 
