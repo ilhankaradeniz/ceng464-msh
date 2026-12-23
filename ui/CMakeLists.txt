@@ -9,6 +9,18 @@ endif()
 
 add_library(msh_ui
     Menu.cpp
+    ConsoleTimer.cpp
+    EmergencyFlow.cpp
+    SecurityFlow.cpp
+    DetectionFlow.cpp
+    EmergencyDispatcher.cpp
+    Prompt.cpp
+    MenuCommand.cpp
+    InfoCommands.cpp
+    SystemCommands.cpp
+    DeviceCommands.cpp
+    SimulateEventCommand.cpp
+    MenuInvoker.cpp
 )
 target_include_directories(msh_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(msh_ui PUBLIC msh_core)
