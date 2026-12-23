@@ -10,7 +10,7 @@ CENG-464 Design Patterns with C++ dönem projesi: menüyle yönetilen akıllı e
 
 | Klasör | Sorumlu | İçerik |
 |---|---|---|
-| common/ | Developer 3 (herkes kullanır) | Logger |
+| common/ | Integrator (herkes kullanır) | Logger |
 | devices/ | Developer 1 | Light, Camera, TV, Sound System, Detector'lar, Alarm |
 | core/ | Developer 2 | DeviceManager, Mode, State, bildirim, SmartHome |
 | ui/ | Developer 3 | Menü, güvenlik ve algılama akışları |

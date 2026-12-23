@@ -1,1 +1,1 @@
-# common/ - Ortak altyapi (Logger, kodu Developer 3 yazar). Tum moduller kullanabilir.
+# common/ - Ortak altyapi (Logger, kodu Integrator yazar). Tum moduller kullanabilir.

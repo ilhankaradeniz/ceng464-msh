@@ -1,1 +1,1 @@
-# ui/ - Developer 3: Menu, Logger, guvenlik ve algilama akislari
+# ui/ - Developer 3: Menu, guvenlik ve algilama akislari
